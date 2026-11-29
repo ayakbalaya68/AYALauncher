@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+gradle/wrapper/gradle-wrapper.jar
+gradlew
+gradlew.bat
+APK/
+.DS_Store
+__MACOSX/
+
+# GitHub Actions derlemesi farklı anahtarla imzalar; yayınlar scripts/release.sh ile bu Mac'ten yapılır
+.github/

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AYA Launcher</string>
+    <string name="favorites">Favorites</string>
+    <string name="inputs">Inputs</string>
+    <string name="all_apps">All apps</string>
+    <string name="no_results">No apps found</string>
+    <string name="settings">Settings</string>
+    <string name="s_clock">Clock</string>
+    <string name="clock_full">Time &amp; date</string>
+    <string name="clock_time">Time only</string>
+    <string name="clock_off">Off</string>
+    <string name="s_accent">Accent color</string>
+    <string name="s_wallpaper">Wallpaper</string>
+    <string name="s_title">Show “Favorites” title</string>
+    <string name="s_favrows">Favorites rows</string>
+    <string name="fav_scroll">Scrolling</string>
+    <string name="fav_cap">%1$d (%2$d cards)</string>
+    <string name="t_fav_full">Favorites row is full (%1$d cards). Increase “Favorites rows” in Settings to add more</string>
+    <string name="s_idle">Hide UI when idle</string>
+    <string name="off">Off</string>
+    <string name="s_home">Default launcher</string>
+    <string name="home_unset">Not set</string>
+    <string name="home_sys">System home settings…</string>
+    <string name="t_home_manual">Choose the home app in your TV’s system settings (or use Launcher Manager)</string>
+    <string name="s_hidden">Hidden apps</string>
+    <string name="hidden_title">Hidden apps · OK to unhide</string>
+    <string name="hidden_none">No hidden apps</string>
+    <string name="s_system">System settings</string>
+    <string name="wp_gradient">Gradient</string>
+    <string name="wp_system">System wallpaper</string>
+    <string name="wp_photo">Choose a photo…</string>
+    <string name="wp_slide">Slideshow folder…</string>
+    <string name="wp_interval">Slideshow interval</string>
+    <string name="wp_dim">Dim</string>
+    <string name="wp_folders">Choose a folder</string>
+    <string name="wp_net">From the internet</string>
+    <string name="t_net_fail">Couldn’t fetch images (check address and connection)</string>
+    <string name="m_open">Open</string>
+    <string name="m_move">Move</string>
+    <string name="m_fav_add">Add to favorites</string>
+    <string name="m_fav_rem">Remove from favorites</string>
+    <string name="m_hide">Hide</string>
+    <string name="m_info">App info</string>
+    <string name="m_uninstall">Uninstall</string>
+    <string name="moving_hint">◀ ▶ to move, any other key to finish</string>
+    <string name="moving_hint_grid">◀ ▶ ▲ ▼ to move, any other key to finish</string>
+    <string name="t_no_input">Couldn’t open this TV input</string>
+    <string name="t_no_inputs">No TV inputs found on this device</string>
+    <string name="t_unavailable">App not available</string>
+    <string name="t_no_picker">No file picker available</string>
+    <string name="t_perm">Photo access is required</string>
+    <string name="t_no_folders">No image folders found</string>
+    <string name="t_fail">Something went wrong</string>
+    <string name="t_settings">Cannot open settings</string>
+    <string-array name="wp_names">
+        <item>Midnight</item><item>Ember</item><item>Forest</item>
+        <item>Ocean</item><item>Violet</item><item>Graphite</item>
+    </string-array>
+    <string name="upd_title">Updates</string>
+    <string name="upd_found">New version (%1$s): Settings → Updates</string>
+    <string name="upd_available">Install %1$s</string>
+    <string name="upd_downloading">Downloading %1$d%%</string>
+    <string name="upd_confirm">Waiting for confirmation</string>
+    <string name="upd_failed">Failed, try again</string>
+    <string name="upd_offline">GitHub unreachable</string>
+    <string name="upd_current">Up to date (%1$s)</string>
+    <string name="upd_checking">Checking…</string>
+    <string name="upd_need_perm">Allow this app to install unknown apps, then select again</string>
+</resources>

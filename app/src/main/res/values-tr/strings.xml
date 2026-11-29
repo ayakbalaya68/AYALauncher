@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AYA Launcher</string>
+    <string name="favorites">Favoriler</string>
+    <string name="inputs">Girişler</string>
+    <string name="all_apps">Tüm uygulamalar</string>
+    <string name="no_results">Uygulama bulunamadı</string>
+    <string name="settings">Ayarlar</string>
+    <string name="s_clock">Saat</string>
+    <string name="clock_full">Saat ve tarih</string>
+    <string name="clock_time">Yalnızca saat</string>
+    <string name="clock_off">Kapalı</string>
+    <string name="s_accent">Vurgu rengi</string>
+    <string name="s_wallpaper">Duvar kağıdı</string>
+    <string name="s_title">“Favoriler” başlığını göster</string>
+    <string name="s_favrows">Favori satır sayısı</string>
+    <string name="fav_scroll">Kaydırmalı</string>
+    <string name="fav_cap">%1$d (%2$d kart)</string>
+    <string name="t_fav_full">Favori satırı dolu (%1$d kart). Daha fazlası için Ayarlar\'dan “Favori satır sayısı”nı artır</string>
+    <string name="s_idle">Boşta arayüzü gizle</string>
+    <string name="off">Kapalı</string>
+    <string name="s_home">Ana başlatıcı</string>
+    <string name="home_unset">Seçilmemiş</string>
+    <string name="home_sys">Sistem ana ekran ayarları…</string>
+    <string name="t_home_manual">Ana ekran uygulamasını TV’nin sistem ayarlarından seçin (ya da Launcher Manager kullanın)</string>
+    <string name="s_hidden">Gizli uygulamalar</string>
+    <string name="hidden_title">Gizli uygulamalar · Göstermek için OK</string>
+    <string name="hidden_none">Gizli uygulama yok</string>
+    <string name="s_system">Sistem ayarları</string>
+    <string name="wp_gradient">Gradyan</string>
+    <string name="wp_system">Sistem duvar kağıdı</string>
+    <string name="wp_photo">Fotoğraf seç…</string>
+    <string name="wp_slide">Slayt klasörü…</string>
+    <string name="wp_interval">Slayt aralığı</string>
+    <string name="wp_dim">Karartma</string>
+    <string name="wp_folders">Klasör seç</string>
+    <string name="wp_net">İnternetten</string>
+    <string name="t_net_fail">Görseller alınamadı (adresi ve bağlantıyı kontrol edin)</string>
+    <string name="m_open">Aç</string>
+    <string name="m_move">Taşı</string>
+    <string name="m_fav_add">Favorilere ekle</string>
+    <string name="m_fav_rem">Favorilerden çıkar</string>
+    <string name="m_hide">Gizle</string>
+    <string name="m_info">Uygulama bilgisi</string>
+    <string name="m_uninstall">Kaldır</string>
+    <string name="moving_hint">Taşımak için ◀ ▶, bitirmek için başka bir tuş</string>
+    <string name="moving_hint_grid">◀ ▶ ▲ ▼ ile taşı, bitirmek için başka bir tuş</string>
+    <string name="t_no_input">TV girişi açılamadı</string>
+    <string name="t_no_inputs">Bu cihazda TV girişi bulunamadı</string>
+    <string name="t_unavailable">Uygulama kullanılamıyor</string>
+    <string name="t_no_picker">Dosya seçici bulunamadı</string>
+    <string name="t_perm">Fotoğraf erişimi gerekli</string>
+    <string name="t_no_folders">Görsel klasörü bulunamadı</string>
+    <string name="t_fail">Bir sorun oluştu</string>
+    <string name="t_settings">Ayarlar açılamadı</string>
+    <string-array name="wp_names">
+        <item>Gece yarısı</item><item>Kor</item><item>Orman</item>
+        <item>Okyanus</item><item>Mor</item><item>Grafit</item>
+    </string-array>
+    <string name="upd_title">Güncelleme</string>
+    <string name="upd_found">Yeni sürüm var (%1$s): Ayarlar → Güncelleme</string>
+    <string name="upd_available">%1$s kur</string>
+    <string name="upd_downloading">İndiriliyor %%%1$d</string>
+    <string name="upd_confirm">Onay bekleniyor</string>
+    <string name="upd_failed">Başarısız, tekrar dene</string>
+    <string name="upd_offline">GitHub\'a ulaşılamadı</string>
+    <string name="upd_current">Güncel (%1$s)</string>
+    <string name="upd_checking">Denetleniyor…</string>
+    <string name="upd_need_perm">Bu uygulamaya bilinmeyen uygulama yükleme izni ver, sonra tekrar seç</string>
+</resources>
