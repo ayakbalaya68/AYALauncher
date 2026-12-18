@@ -8,16 +8,21 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Arka planda afiş/simge çizer, bellekte (LRU) tutar. Disk önbelleği yok: küçük ve hızlı. */
 final class Icons {
+    /** Supersample katı: simgeler bu çarpanla fazla çözünürlükte çizilir; odak büyütmesi (≈1.12x)
+     *  simgeyi bulanıklaştırmasın diye küçülterek çizilir. 1.25 ≈ %56 daha bellek, netlik kazancı büyük. */
+    static final float SS = 1.25f;
     static final class Img {
         final Bitmap bm; final boolean banner, label; final int tint;
         Img(Bitmap b, boolean ban, int t) { this(b, ban, t, false); }
@@ -49,10 +54,12 @@ final class Icons {
         if (i != null) { t.setImg(i, false); return; }
         try {
             ex.execute(() -> {
-                final Img r = render(a, ban, w, h, t.iconPx);
+                Img r = render(a, ban, w, h, t.iconPx);
+                if (r == null) r = letterImg(a, w, h, ban);   // simge hiç çözülemediyse: harfli yedek, kart simsiz kalmasın
                 if (r == null) return;
-                cache.put(k, r);
-                ui.post(() -> t.setImg(r, true));
+                final Img res = r;
+                cache.put(k, res);
+                ui.post(() -> t.setImg(res, true));
             });
         } catch (Exception ignored) { /* kapanırken */ }
     }
@@ -97,6 +104,37 @@ final class Icons {
         return n < 8 ? 0 : Color.rgb((int) (r / n), (int) (g / n), (int) (b / n));
     }
 
+    /** Simge hiç çözülemezse (bellek yetersiz, bozuk paket…): degrade zemin + uygulamanın ilk harfi.
+     *  Kart asla "simsiz" kalmasın diye modern bir yedek görünüm. */
+    private Img letterImg(App a, int w, int h, boolean ban) {
+        try {
+            Bitmap bm = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bm);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new LinearGradient(0, 0, 0, h, 0xFF283252, 0xFF151B30, Shader.TileMode.CLAMP));
+            float rad = Math.min(w, h) * .18f;
+            c.drawRoundRect(0, 0, w, h, rad, rad, p);
+            String letter = a.label != null && !a.label.isEmpty()
+                    ? a.label.substring(0, 1).toUpperCase(Locale.getDefault()) : "?";
+            p.setShader(null);
+            p.setColor(0xFFF2F5FF);
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(h * .46f);
+            p.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            Paint.FontMetrics fm = p.getFontMetrics();
+            c.drawText(letter, w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, p);
+            return new Img(bm, ban, 0xFF1E2538);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Bitmap ayır: bellek yetersizse null döner (çağıran 1x'e düşürür, çökme/simsiz kart olmaz). */
+    private static Bitmap alloc(int w, int h) {
+        try { return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); }
+        catch (OutOfMemoryError e) { return null; }
+    }
+
     private Img render(App a, boolean ban, int w, int h, int ip) {
         try {
             Drawable d = null;
@@ -110,19 +148,28 @@ final class Icons {
             if (d == null) d = pm.getDefaultActivityIcon();
 
             if (!ban) {
-                // Küçük/simge karoları: kare simge + ortalama renkten plaka (TileView çizer)
-                Bitmap bm = Bitmap.createBitmap(ip, ip, Bitmap.Config.ARGB_8888);
-                d.setBounds(0, 0, ip, ip);
+                // Küçük/simge karoları: kare simge + ortalama renkten plaka (TileView çizer).
+                // SS katı çözünürlükte çizilir; TileView hedefe küçülterek çizer -> odakta net kalır.
+                int ip2 = Math.max(1, Math.round(ip * SS));
+                Bitmap bm = alloc(ip2, ip2);
+                if (bm == null) { ip2 = ip; bm = alloc(ip2, ip2); }
+                if (bm == null) return null;
+                d.setBounds(0, 0, ip2, ip2);
                 d.draw(new Canvas(bm));
                 return new Img(bm, false, plateTint(d));
             }
 
-            // Afiş karoları: her zaman kartın tamamını dolduran bir bitmap
+            // Afiş karoları: her zaman kartın tamamını dolduran bir bitmap (SS katı çözünürlükte)
             int iw = d.getIntrinsicWidth(), ih = d.getIntrinsicHeight();
             if (iw <= 0 || ih <= 0) { iw = w; ih = h; }
             float ar = iw / (float) ih;
-            Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            int bw2 = Math.max(1, Math.round(w * SS)), bh2 = Math.max(1, Math.round(h * SS));
+            Bitmap bm = alloc(bw2, bh2);
+            boolean ss = bm != null;
+            if (!ss) { bw2 = w; bh2 = h; bm = alloc(bw2, bh2); }
+            if (bm == null) return null;
             Canvas c = new Canvas(bm);
+            if (ss) c.scale(SS, SS);                           // aşağısı tümüyle mantıksal (kart) koordinatlarında
             boolean wide = real && ar >= 1.45f && ar <= 2.3f;
             boolean needsLabel = !real;                       // afişi olmayan uygulamanın adı kartta yazsın
             if (wide) {
@@ -135,7 +182,7 @@ final class Icons {
             }
             // Simge / kare afiş: kartın İÇİNE sığdır (kesilmez), zemin simgenin kendi zemini
             float cy = h * (needsLabel ? .43f : .5f);                      // ad yazılacaksa simge biraz yukarıda
-            float vis = h * (needsLabel ? .70f : .84f);                    // simgenin görünen kare boyu
+            float vis = h * (needsLabel ? .76f : .90f);                    // simgenin görünen kare boyu (büyük simge)
             Drawable bgL = null, fgL = null;
             if (d instanceof AdaptiveIconDrawable) {
                 bgL = ((AdaptiveIconDrawable) d).getBackground();

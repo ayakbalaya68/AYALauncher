@@ -1,5 +1,6 @@
 package com.aya.launcher;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.ActivityOptions;
 import android.app.WallpaperManager;
@@ -245,6 +246,7 @@ public class Launcher extends Activity {
         if (crashMode) { super.onDestroy(); return; }
         destroyed = true;
         ui.removeCallbacksAndMessages(null);
+        if (scrollA != null) scrollA.cancel();
         try { unregisterReceiver(pkgR); } catch (Exception ignored) { }
         icons.shutdown();
         bg.shutdownNow();
@@ -660,19 +662,56 @@ public class Launcher extends Activity {
         return t;
     }
 
-    /** Favoriler'de odaklanan kartı öne çıkarır, son odağı hatırlar; kaydırmalı düzende kartı ortaya getirir. */
+    /** Favoriler'de odaklanan kartı öne çıkarır, son odağı hatırlar; ekran dışına çıkan kartı yumuşakça geri getirir. */
     private final View.OnFocusChangeListener focusL = (v, has) -> {
         if (has && v instanceof TileView) {
             recede(v);
             rememberFav(v);
-        }
-        if (!has || !(v.getParent() instanceof View)) return;
-        View in = (View) v.getParent();
-        if (in.getParent() instanceof HorizontalScrollView) {
-            HorizontalScrollView h = (HorizontalScrollView) in.getParent();
-            h.smoothScrollTo(Math.max(0, in.getLeft() + v.getLeft() + v.getWidth() / 2 - h.getWidth() / 2), 0);
+            scrollIntoViewSmooth(v);
         }
     };
+
+    private ValueAnimator scrollA;
+
+    /** Yumuşak kaydırma: odak, yatayda favoriler satırını kartı ortaya getirerek,
+     *  dikeyde çekmece ızgarasını yavaşlayan eğriyle kaydırarak takip eder. */
+    private void scrollIntoViewSmooth(View v) {
+        View par = (View) v.getParent();
+        if (par instanceof HorizontalScrollView) {
+            final HorizontalScrollView h = (HorizontalScrollView) par;
+            int target = Math.max(0, par.getLeft() + v.getLeft() + v.getWidth() / 2 - h.getWidth() / 2);
+            if (target != h.getScrollX()) {
+                if (scrollA != null) scrollA.cancel();
+                scrollA = ValueAnimator.ofInt(h.getScrollX(), target);
+                scrollA.setDuration(300);
+                scrollA.setInterpolator(new DecelerateInterpolator());
+                scrollA.addUpdateListener(a -> h.scrollTo((Integer) a.getAnimatedValue(), 0));
+                scrollA.start();
+            }
+            return;
+        }
+        ScrollView sv = null;
+        for (View x = par; x != null; x = (x.getParent() instanceof View) ? (View) x.getParent() : null)
+            if (x instanceof ScrollView) { sv = (ScrollView) x; break; }
+        if (sv == null) return;
+        int y = 0;
+        for (View x = v; x != null && x != sv; x = (x.getParent() instanceof View) ? (View) x.getParent() : null) y += x.getTop();
+        int top = y - Ui.dp(14), bottom = y + v.getHeight() + Ui.dp(14);
+        int target = -1;
+        if (top < sv.getScrollY()) target = top;
+        else if (bottom > sv.getScrollY() + sv.getHeight()) target = bottom - sv.getHeight();
+        if (target < 0) return;
+        int max = sv.getChildAt(0) != null ? Math.max(0, sv.getChildAt(0).getHeight() - sv.getHeight()) : 0;
+        target = Math.max(0, Math.min(target, max));
+        if (target == sv.getScrollY()) return;
+        final ScrollView s = sv;
+        if (scrollA != null) scrollA.cancel();
+        scrollA = ValueAnimator.ofInt(s.getScrollY(), target);
+        scrollA.setDuration(300);
+        scrollA.setInterpolator(new DecelerateInterpolator());
+        scrollA.addUpdateListener(a -> s.scrollTo(0, (Integer) a.getAnimatedValue()));
+        scrollA.start();
+    }
 
     /** Favoriler satırında odaktaki kart öne çıkar; diğerleri hafif küçülüp soluklaşır. Odak başka yerdeyse hepsi normale döner. */
     private void recede(View v) {

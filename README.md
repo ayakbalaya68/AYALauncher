@@ -6,6 +6,8 @@ Saf Java · sıfır bağımlılık · XML layout yok · telemetri yok · hedef A
 ## Özellikler
 - **Ana ekran:** Ortalanmış favori afişleri (Ayarlar'dan düzen seçilir: Kaydırmalı = orijinal tek satır, sınırsız kart / 1 satır = 6 kart / 2 satır = 12 / 3 satır = 18, satırda 6 kart; fazla favoriler gizlenir, silinmez), üst çubukta TV girişleri (HDMI/AV) düğmesi (açılır liste), son seçili favori kartı hatırlama, isteğe bağlı "Favoriler" başlığı
 - **Uygulamalar:** Aşağı bas ya da ⊞ düğmesi; afiş karolu ızgara (A–Z)
+- **Net & büyük simgeler:** Simgeler yüksek çözünürlükte (supersample) çizilip hedefe küçülterek render edilir; odak büyütmesinde bile net kalır. Simge çözülemezse ilk harfli modern yedek görünür, kart asla simsiz kalmaz
+- **Yumuşak kaydırma:** Favoriler satırı ve çekmece ızgarası odaktaki kartı yavaşlayan eğriyle yumuşakça takip eder
 - **Uzun bas (OK):** Aç · Taşı (Favoriler'de ◀ ▶, birden çok satırsa ▲ ▼ de, Tüm uygulamalar'da ◀ ▶ ▲ ▼) · Favoriye ekle/çıkar · Gizle · Uygulama bilgisi · Kaldır
 - **Menü tuşu:** ayarları açar
 - **Duvar kağıdı:** 6 yerleşik gradyan (0 bayt görsel), sistem duvar kağıdı, tek fotoğraf, klasörden slayt gösterisi (30 sn – 5 dk), internet kaynağı (Reddit, GitHub deposu, Google Fotoğraflar paylaşılan albümü, görsel adresi), karartma ve bulanıklık, döngü ve geçiş animasyonu seçenekleri

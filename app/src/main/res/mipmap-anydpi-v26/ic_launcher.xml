@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_bg" />
+    <background android:drawable="@drawable/ic_bg_grad" />
     <foreground android:drawable="@drawable/ic_fg" />
+    <!-- Android 13+ temalı simgeler: tek renk maske (eski sürümlerde yok sayılır) -->
+    <monochrome android:drawable="@drawable/ic_fg" />
 </adaptive-icon>

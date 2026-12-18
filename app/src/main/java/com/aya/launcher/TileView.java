@@ -27,7 +27,7 @@ final class TileView extends View {
     private final int pad, vw, vh;
     private final float rad, grow;
     private final RectF r = new RectF(), r2 = new RectF();
-    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final TextPaint tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Path pa = new Path();
     private final Matrix mx = new Matrix();
@@ -51,7 +51,7 @@ final class TileView extends View {
         pad = Ui.dp(14);
         vw = Math.max(tw + 2 * pad, cellW > 0 ? Ui.dp(cellW) : 0);
         vh = pad + th + Ui.dp(32);
-        iconPx = Math.round(Math.min(tw, th) * (kind == BANNER ? .58f : .66f));
+        iconPx = Math.round(Math.min(tw, th) * (kind == BANNER ? .58f : .74f));
         rad = Ui.dp(kind == BANNER ? 14 : 20);
         grow = kind == BANNER ? .075f : .09f;
         r.set((vw - tw) / 2f, pad, (vw + tw) / 2f, pad + th);
@@ -132,6 +132,8 @@ final class TileView extends View {
         mx.setScale(tw / (float) img.bm.getWidth(), th / (float) img.bm.getHeight());
         mx.postTranslate(r.left, r.top);
         bs.setLocalMatrix(mx);
+        // Not: süzme (filtering) Paint'taki FILTER_BITMAP_FLAG ile zaten etkin; SS katı çözünürlük
+        // kart boyutuna yumuşakça iner -> odakta net ama pürüzsüz.
     }
 
     private boolean labelInside() {
@@ -212,8 +214,11 @@ final class TileView extends View {
                     c.drawRoundRect(r, rad, rad, p);
                     p.setShader(null);
                 } else {
+                    // Süresiz örnekli bitmap hedefe küçülterek çizilir: odak büyütmesinde bile net kalır
                     p.setAlpha((int) (255 * imgA));
-                    c.drawBitmap(img.bm, cx - img.bm.getWidth() / 2f, cy - img.bm.getHeight() / 2f, p);
+                    float half = iconPx / 2f;
+                    r2.set(cx - half, cy - half, cx + half, cy + half);
+                    c.drawBitmap(img.bm, null, r2, p);
                 }
                 p.setAlpha(255);
             }
