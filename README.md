@@ -56,3 +56,5 @@ Bu launcher Erişilebilirlik servisiyle HOME tuşunu ele geçirmez. *Launcher Ma
 
 ## Teşekkür
 Üst çubuk görünümü ve GitHub güncelleyicisi [Matinee](https://github.com/jarvis322/Matinee) (MIT, © 2026 Yiğit Can Polat) projesinden uyarlanmıştır.
+
+Logoyu değiştirmek: saydam zeminli yeni logoyla `python3 scripts/logo.py <logo.icns|logo.png>` çalıştır (Pillow gerekir: `python3 -m pip install --user pillow`). Uyarlanabilir simge, Android 13+ temalı simge ve yazısız TV bannerı tek seferde yeniden üretilir; logo görünen kareye oranı korunarak en büyük haliyle sığar, kalan boşluklar siyah olur.
