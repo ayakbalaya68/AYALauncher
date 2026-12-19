@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Uyarlanabilir simge: siyah zemin + görünen kareye oranı korunarak tam sığdırılmış logo; Android 13+ temalı simge için tek renk maske. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_bg_grad" />
-    <foreground android:drawable="@drawable/ic_fg" />
-    <!-- Android 13+ temalı simgeler: tek renk maske (eski sürümlerde yok sayılır) -->
-    <monochrome android:drawable="@drawable/ic_fg" />
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
 </adaptive-icon>

@@ -34,6 +34,13 @@ final class TileView extends View {
     private final String lblBelow, lblIn;
     private Icons.Img img;
     private Shader plate;
+    // Cam (seçili olmayan kartlar): arka plandan ışık alan buzlu yüzey, üstte yansıma, ince açık kenar.
+    private Shader glass, sheen;
+    // Cam gücü karta orantılı: açık renkli kartlar zaten parlak, onlara daha az buğu ve daha çok opaklık;
+    // koyu kartlar daha belirgin cam alır. Kenar ve yansıma kart boyutuyla ölçeklenir.
+    private float bannerA = .55f;  // seçili değilken afişin opaklığı (parlaklığa göre .50–.66)
+    private float rimW;            // cam kenar kalınlığı (köşe yarıçapına oranlı)
+    private int rimA;              // cam kenar saydamlığı
     private BitmapShader bs;
     private float f, imgA = 1f;
     private boolean moving, moveV;
@@ -124,6 +131,30 @@ final class TileView extends View {
         int top = Ui.alpha(Ui.mix(base, 0xFFFFFFFF, .08f), 205);
         int bottom = Ui.alpha(Ui.mix(base, 0xFF000000, .22f), 178);
         plate = new LinearGradient(0, r.top, 0, r.bottom, top, bottom, Shader.TileMode.CLAMP);
+        // Cam: uygulamanın renginden yalnızca bir iz taşıyan, yukarıdan aşağı incelen yarı saydam beyaz.
+        float lum = img != null && img.banner ? bannerLuma(img.bm) : luma(base);   // 0 koyu .. 1 açık
+        float k = 1f - .55f * lum;                                // cam yoğunluğu
+        int gTop = Ui.alpha(Ui.mix(0xFFFFFFFF, base, .25f), Math.round(88 * k));
+        int gBot = Ui.alpha(Ui.mix(0xFFFFFFFF, base, .40f), Math.round(36 * k));
+        glass = new LinearGradient(0, r.top, 0, r.bottom, gTop, gBot, Shader.TileMode.CLAMP);
+        sheen = new LinearGradient(0, r.top, 0, r.top + th * .48f,
+                Ui.alpha(0xFFFFFFFF, Math.round(80 * k)), 0x00FFFFFF, Shader.TileMode.CLAMP);
+        bannerA = .50f + .16f * lum;
+        rimW = Math.max(Ui.dp(1f), rad * .065f);
+        rimA = Math.round(85 + 30 * (1f - lum));
+    }
+
+    /** Afişin ortalama parlaklığı: görsel 1 piksele küçültülüp okunur (kart başına bir kez). */
+    private static float bannerLuma(android.graphics.Bitmap bm) {
+        android.graphics.Bitmap one = android.graphics.Bitmap.createScaledBitmap(bm, 1, 1, true);
+        float l = luma(one.getPixel(0, 0));
+        if (one != bm) one.recycle();
+        return l;
+    }
+
+    /** Algılanan parlaklık (0..1). */
+    private static float luma(int c) {
+        return (.299f * ((c >> 16) & 255) + .587f * ((c >> 8) & 255) + .114f * (c & 255)) / 255f;
     }
 
     private void bindShader() {
@@ -197,12 +228,21 @@ final class TileView extends View {
                 c.drawRoundRect(r2, rad + e, rad + e, p);
             }
         }
-        // 1) plaka
+        // 1) plaka: seçili değilken cam, odaklandıkça dolu renkli plakaya geçer
+        float g = 1f - f;                                        // cam oranı
         p.setStyle(Paint.Style.FILL);
-        p.setShader(plate);
-        p.setAlpha(255);
-        c.drawRoundRect(r, rad, rad, p);
+        if (g > .01f) {
+            p.setShader(glass);
+            p.setAlpha((int) (255 * g));
+            c.drawRoundRect(r, rad, rad, p);
+        }
+        if (f > .01f) {
+            p.setShader(plate);
+            p.setAlpha((int) (255 * f));
+            c.drawRoundRect(r, rad, rad, p);
+        }
         p.setShader(null);
+        p.setAlpha(255);
 
         // 2) içerik
         float cx = r.centerX(), cy = inside ? r.top + th * .40f : r.centerY();
@@ -210,7 +250,7 @@ final class TileView extends View {
             if (img != null) {
                 if (img.banner && bs != null) {
                     p.setShader(bs);
-                    p.setAlpha((int) (255 * imgA));
+                    p.setAlpha((int) (255 * imgA * (bannerA + (1f - bannerA) * f)));
                     c.drawRoundRect(r, rad, rad, p);
                     p.setShader(null);
                 } else {
@@ -247,10 +287,19 @@ final class TileView extends View {
             p.setStyle(Paint.Style.FILL);
         }
 
-        // 3) odakta olmayan karolar hafif kararır
-        if (f < 1f) {
-            p.setColor((int) (62 * (1f - f)) << 24);
+        // 3) cam yüzeyi: üst yarıda yumuşak yansıma ve ince açık kenar (seçili kartta kaybolur)
+        if (g > .01f) {
+            p.setShader(sheen);
+            p.setAlpha((int) (255 * g));
             c.drawRoundRect(r, rad, rad, p);
+            p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(rimW);
+            p.setColor(Ui.alpha(0xFFFFFFFF, (int) (rimA * g)));
+            float h = rimW / 2f;
+            r2.set(r.left + h, r.top + h, r.right - h, r.bottom - h);
+            c.drawRoundRect(r2, rad - h, rad - h, p);
+            p.setStyle(Paint.Style.FILL);
         }
 
         // 4) odak: gölge/bulut gibi yumuşak parıltı (çizgi yok). Kalp atışında hafifçe dağılıp toparlanır
